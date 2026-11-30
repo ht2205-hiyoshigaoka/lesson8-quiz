@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8 Grammar Quiz</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    max-width:900px;
+    margin:20px auto;
+    padding:20px;
+    line-height:1.8;
+}
+
+h1{
+    text-align:center;
+}
+
+.question{
+    font-size:1.2em;
+}
+
+.japanese{
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.english{
+    margin-bottom:20px;
+}
+
+.choice{
+    display:block;
+    width:100%;
+    text-align:left;
+    margin:8px 0;
+    padding:12px;
+    font-size:1em;
+    cursor:pointer;
+}
+
+.choice:hover{
+    background:#f5f5f5;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+table{
+    border-collapse:collapse;
+    width:100%;
+    display:block;
+    overflow-x:auto;
+    margin-top:20px;
+}
+
+th, td{
+    border:1px solid #ccc;
+    padding:8px;
+    vertical-align:top;
+}
+
+button{
+    padding:10px 20px;
+    font-size:1em;
+    cursor:pointer;
+}
+
+.score{
+    font-size:1.3em;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Lesson 8 小テスト</h1>
+
+<div id="quizArea"></div>
+
+<script>
+
+const originalQuestions = [
+
+{
+jp:"よい小説を書くには，多くの時間と労力を必要とします。",
+en:"(　　　) a good novel takes a lot of time and effort.",
+answer:"Writing",
+fullSentence:"Writing a good novel takes a lot of time and effort.",
+choices:["Writing","Written","Writes","Write"]
+},
+
+{
+jp:"重要なのは，正直であることです。",
+en:"The important thing is (　　　) honest.",
+answer:"being",
+fullSentence:"The important thing is being honest.",
+choices:["being","be","been","is"]
+},
+
+{
+jp:"あらゆることについて不平を言うのをやめるべきです。",
+en:"You should stop (　　　) about everything.",
+answer:"complaining",
+fullSentence:"You should stop complaining about everything.",
+choices:["complaining","complained","complain","complains"]
+},
+
+{
+jp:"亜美は，キャプテンと呼ばれるのが好きではありません。",
+en:"Ami doesn't like (　　　) captain.",
+answer:"being called",
+fullSentence:"Ami doesn't like being called captain.",
+choices:[
+"being called",
+"calling",
+"called",
+"to call"
+]
+},
+
+{
+jp:"私は，野球部の一員であったことを誇りに思います。",
+en:"I'm proud of (　　　) a member of the baseball team.",
+answer:"having been",
+fullSentence:"I'm proud of having been a member of the baseball team.",
+choices:[
+"having been",
+"being",
+"have been",
+"been"
+]
+},
+
+{
+jp:"窓を開けてもいいですか。",
+en:"Would you mind (　　　) the window?",
+answer:"my opening",
+fullSentence:"Would you mind my opening the window?",
+choices:[
+"my opening",
+"my closing",
+"your opening",
+"their opening"
+]
+},
+
+{
+jp:"太郎は私が怒っているのに気づいていません。",
+en:"Taro isn't aware of (　　　) angry with him.",
+answer:"my being",
+fullSentence:"Taro isn't aware of my being angry with him.",
+choices:[
+"my being",
+"your being",
+"their being",
+"his being"
+]
+},
+
+{
+jp:"この本は読む価値があります。",
+en:"This book is (　　　).",
+answer:"worth reading",
+fullSentence:"This book is worth reading.",
+choices:[
+"worth reading",
+"worth read",
+"worthy read",
+"reading worth"
+]
+},
+
+{
+jp:"またいつ自由に海外渡航ができるようになるのかわかりません。",
+en:"(　　　) when people will be able to travel overseas freely again.",
+answer:"There is no telling",
+fullSentence:"There is no telling when people will be able to travel overseas freely again.",
+choices:[
+"There is no telling",
+"There are not tellings",
+"There is not tell",
+"There has no telling"
+]
+},
+
+{
+jp:"同じ理由をくり返しても無駄です。",
+en:"(　　　) the same reason again.",
+answer:"It's no use giving",
+fullSentence:"It's no use giving the same reason again.",
+choices:[
+"It's no use giving",
+"It's useless give",
+"There is no give",
+"It no use gives"
+]
+}
+
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let answers = [];
+let wrongQuestions = [];
+
+function shuffle(array){
+
+    let copied = array.slice();
+
+    for(let i = copied.length - 1; i > 0; i--){
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        const temp = copied[i];
+        copied[i] = copied[j];
+        copied[j] = temp;
+    }
+
+    return copied;
+}
+
+function startQuiz(questionSet){
+
+    currentQuestions = shuffle(questionSet);
+
+    currentQuestions.forEach(function(q){
+        q.choices = shuffle(q.choices);
+    });
+
+    currentIndex = 0;
+    answers = [];
+
+    showQuestion();
+}
+
+function showQuestion(){
+
+    const q = currentQuestions[currentIndex];
+
+    let html = "";
+
+    html += '<div class="question">';
+
+    html += '<p><strong>問題 '
+         + (currentIndex + 1)
+         + ' / '
+         + currentQuestions.length
+         + '</strong></p>';
+
+    html += '<div class="japanese">' + q.jp + '</div>';
+
+    html += '<div class="english">' + q.en + '</div>';
+
+    q.choices.forEach(function(choice,index){
+
+        html += '<button class="choice" onclick="answerQuestion(' + index + ')">';
+        html += choice;
+        html += '</button>';
+
+    });
+
+    html += '</div>';
+
+    document.getElementById("quizArea").innerHTML = html;
+}
+
+function answerQuestion(index){
+
+    const q = currentQuestions[currentIndex];
+    const choice = q.choices[index];
+
+    answers.push({
+        question:q,
+        selected:choice,
+        correct:(choice === q.answer)
+    });
+
+    currentIndex++;
+
+    if(currentIndex < currentQuestions.length){
+        showQuestion();
+    }else{
+        showSummary();
+    }
+}
+
+function showSummary(){
+
+    wrongQuestions = [];
+
+    let html = "";
+
+    html += "<h2>結果</h2>";
+
+    html += "<table>";
+
+    html += "<tr>";
+    html += "<th>日本語</th>";
+    html += "<th>あなたの解答</th>";
+    html += "<th>正解</th>";
+    html += "<th>正しい英文</th>";
+    html += "<th>判定</th>";
+    html += "</tr>";
+
+    answers.forEach(function(a){
+
+        if(!a.correct){
+            wrongQuestions.push(a.question);
+        }
+
+        html += "<tr>";
+
+        html += "<td>" + a.question.jp + "</td>";
+        html += "<td>" + a.selected + "</td>";
+        html += "<td>" + a.question.answer + "</td>";
+        html += "<td>" + a.question.fullSentence + "</td>";
+
+        if(a.correct){
+            html += '<td class="correct">○</td>';
+        }else{
+            html += '<td class="wrong">×</td>';
+        }
+
+        html += "</tr>";
+
+    });
+
+    html += "</table>";
+
+    const score = answers.filter(function(a){
+        return a.correct;
+    }).length;
+
+    html += '<div class="score">得点：'
+         + score
+         + ' / '
+         + answers.length
+         + '</div>';
+
+    if(wrongQuestions.length === 0){
+
+        html += '<h2 class="correct">🎉 満点合格です！</h2>';
+
+    }else{
+
+        html += '<h2 class="wrong">不合格です。間違えた問題のみ再出題します。</h2>';
+
+        html += '<button onclick="retryWrong()">再挑戦</button>';
+    }
+
+    document.getElementById("quizArea").innerHTML = html;
+}
+
+function retryWrong(){
+
+    startQuiz(wrongQuestions);
+
+}
+
+startQuiz(originalQuestions);
+
+</script>
+
+</body>
+</html>
